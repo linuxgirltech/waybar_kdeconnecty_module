@@ -1,0 +1,10 @@
+{
+   // custom waybar module for using KDEConnect.sh
+   "custom/kdeconnect": {
+      "format": {},
+      "interval": 30,
+      "exec": "scripts/KDEConnect.sh battery",
+      "on-click": "scripts/KDEConnect.sh ring",
+      "return-type": "plain"
+   }
+}
