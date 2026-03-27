@@ -8,11 +8,11 @@ Once you have this added to your Modules or your waybar config, you can just use
 
 
 ## Arguments
-Output battery status of paired and reachable devices. colored to represent battery level
+Output battery level of paired and reachable devices. colored to represent battery level
     
     ./KDEConnect.sh battery
 
-Output battery status of paired and reachable device with no formatting
+Output battery level of paired and reachable devices with no formatting
 
     ./KDEConnect.sh battery-plain
 
