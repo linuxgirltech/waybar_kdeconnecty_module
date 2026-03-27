@@ -1,10 +1,13 @@
 {
    // custom waybar module for using KDEConnect.sh
    "custom/kdeconnect": {
-      "format": {},
       "interval": 30,
-      "exec": "scripts/KDEConnect.sh battery",
+      
+      "exec": "PATH/TO/scripts/KDEConnect.sh battery", // output with color
+      //"exec": "PATH/TO/scripts/KDEConnect.sh battery-plain", //output without color
+      
       "on-click": "scripts/KDEConnect.sh ring",
+      //"on-click": "kdeconnect-app",
       "return-type": "plain"
    }
 }
