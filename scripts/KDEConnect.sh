@@ -48,12 +48,16 @@ get_device_type() {
 
 get_status() {
     # 1. Get Device IDs using CLI (More reliable detection)
-    REACHABLE_DEVICES=$(kdeconnect-cli -a --id-only)
-    TRUSTED_DEVICES=$(kdeconnect-cli -l --id-only)
+    REACHABLE_DEVICES=$(kdeconnect-cli -l --id-only)
+    TRUSTED_DEVICES=$(kdeconnect-cli -a --id-only)
 
     if [ -z "$TRUSTED_DEVICES" ]; then
-        echo "<span foreground=\"$COLOR_DISCONNECTED\">No Device</span>"
-        exit 0
+	if [ "$1" == "rich" ]; then
+        	echo "<span foreground=\"$COLOR_DISCONNECTED\">No Device</span>"
+	else
+		echo "No Device"
+	fi
+	exit 0
     fi
 
     # Loop through trusted devices
@@ -62,23 +66,36 @@ get_status() {
             dev_icon=$(get_device_type "$dev_id")
 
             # Check if this trusted device is reachable
-            if echo "$REACHABLE_DEVICES" | grep -q "$dev_id"; then
+	    if echo "$REACHABLE_DEVICES" | grep -q "$dev_id"; then
                 
                 # 2. Get Battery using QDBUS (More reliable data than text parsing)
                 # This returns a pure integer (e.g. "85") or "-1"
                 bat_percent=$(qdbus org.kde.kdeconnect "/modules/kdeconnect/devices/$dev_id/battery" org.kde.kdeconnect.device.battery.charge 2>/dev/null)
 
                 if [ -n "$bat_percent" ] && [ "$bat_percent" -ge 0 ]; then
-                    color=$(get_color "$bat_percent")
-                    echo "<span foreground=\"$color\">$dev_icon $bat_percent%</span>"
-                else
+		    
+		    if [ "$1" == "rich" ]; then
+                    	color=$(get_color "$bat_percent")
+                    	echo "<span foreground=\"$color\">$dev_icon $bat_percent%</span>"
+                    else
+			echo "$dev_icon $bat_percent%"
+		    fi
+		else
                     # Device is connected but battery packet hasn't arrived yet
-                    echo "<span foreground=\"$COLOR_DISCONNECTED\">$dev_icon ...</span>"
-                fi
+                    if [ "$1" == "rich" ]; then
+		    	echo "<span foreground=\"$COLOR_DISCONNECTED\">$dev_icon ...</span>"
+                    else
+			echo "$dev_icon ..."
+		    fi
+		fi
             else
                 # Disconnected
-                echo "<span foreground=\"$COLOR_DISCONNECTED\">$dev_icon 󰂃</span>"
-            fi
+                if [ "$1" == "rich" ]; then
+		    echo "<span foreground=\"$COLOR_DISCONNECTED\">$dev_icon 󰂃</span>"
+            	else
+		    echo "$dev_icon 󰂃"
+		fi
+	    fi
         fi
     done <<< "$TRUSTED_DEVICES"
 }
@@ -94,5 +111,6 @@ send_ring() {
 
 case "$1" in
     ring) send_ring ;;
-    battery) get_status ;;
+    battery) get_status "rich" ;;
+    battery-plain) get_status "plain" ;;
 esac
